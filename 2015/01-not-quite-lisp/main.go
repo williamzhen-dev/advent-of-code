@@ -2,24 +2,26 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
 )
 
 func main() {
-	var data, err = os.ReadFile("input.txt")
+	data, err := os.ReadFile("input.txt")
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 
-	var floor int16 = 0
-	var basementPosition int = 0
+	var floor, basementPosition int
 
-	for i := range data {
-		var char string = string(data[i])
-		if char == "(" {
+	for i, char := range data {
+		switch char {
+		case '(':
 			floor++
-		} else {
+		case ')':
 			floor--
+		default:
+			continue
 		}
 
 		if basementPosition == 0 && floor == -1 {
