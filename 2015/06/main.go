@@ -21,31 +21,31 @@ type Instruction struct {
 }
 
 func parseInstruction(line string) (Instruction, error) {
-	var instruction Instruction
+	var instr Instruction
 
 	switch {
 	case strings.HasPrefix(line, "turn on"):
-		instruction.command = "turn on"
+		instr.command = "turn on"
 	case strings.HasPrefix(line, "turn off"):
-		instruction.command = "turn off"
+		instr.command = "turn off"
 	case strings.HasPrefix(line, "toggle"):
-		instruction.command = "toggle"
+		instr.command = "toggle"
 	default:
-		return instruction, fmt.Errorf("Unknown instruction: %q", line)
+		return instr, fmt.Errorf("Unknown instruction: %q", line)
 	}
 
-	_, err := fmt.Sscanf(line, instruction.command+" %d,%d through %d,%d", &instruction.x1, &instruction.y1, &instruction.x2, &instruction.y2)
+	_, err := fmt.Sscanf(line, instr.command+" %d,%d through %d,%d", &instr.x1, &instr.y1, &instr.x2, &instr.y2)
 	if err != nil {
-		return instruction, fmt.Errorf("Invalid instruction %q: %w", line, err)
+		return instr, fmt.Errorf("Invalid instruction %q: %w", line, err)
 	}
 
-	return instruction, nil
+	return instr, nil
 }
 
-func (g *Grid) apply(instruction Instruction) {
-	for x := instruction.x1; x <= instruction.x2; x++ {
-		for y := instruction.y1; y <= instruction.y2; y++ {
-			switch instruction.command {
+func (g *Grid) apply(instr Instruction) {
+	for x := instr.x1; x <= instr.x2; x++ {
+		for y := instr.y1; y <= instr.y2; y++ {
+			switch instr.command {
 			case "turn on":
 				g.lights[x][y] = true
 				g.brightness[x][y]++
@@ -87,12 +87,12 @@ func main() {
 
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
-		instruction, err := parseInstruction(scanner.Text())
+		instr, err := parseInstruction(scanner.Text())
 		if err != nil {
 			log.Fatal(err)
 		}
 
-		grid.apply(instruction)
+		grid.apply(instr)
 	}
 
 	if err := scanner.Err(); err != nil {
