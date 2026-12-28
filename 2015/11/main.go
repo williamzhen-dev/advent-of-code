@@ -1,75 +1,75 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 )
 
-func hasIncreasingStraight(s string) bool {
-	for i := 0; i < len(s)-2; i++ {
-		if s[i+2]-s[i+1] == 1 && s[i+1]-s[i] == 1 {
+func hasIncreasingStraight(p []byte) bool {
+	for i := 0; i < len(p)-2; i++ {
+		if p[i+2]-p[i+1] == 1 && p[i+1]-p[i] == 1 {
 			return true
 		}
 	}
+
 	return false
 }
 
-func hasPairs(s string) bool {
-	pairs := make(map[string]int)
+func hasPairs(p []byte) bool {
+	var first byte
 
-	for i := 0; i < len(s)-1; i++ {
-		if s[i] == s[i+1] {
-			pair := s[i : i+1]
-			pairs[pair] = i
+	for i := 0; i < len(p)-1; i++ {
+		if p[i] != p[i+1] {
+			continue
 		}
-	}
 
-	return len(pairs) >= 2
-}
-
-func hasConfusingChar(s string) bool {
-	for _, char := range s {
-		if char == 'i' || char == 'o' || char == 'l' {
+		if first != 0 && first != p[i] {
 			return true
 		}
+
+		first = p[i]
+		i++
 	}
+
 	return false
 }
 
-func increment(s string) string {
-	b := []byte(s)
-
-	for i := len(b) - 1; i >= 0; i-- {
-		if b[i] < 'z' {
-			b[i]++
-			return string(b)
+func increment(p []byte) bool {
+	for i := len(p) - 1; i >= 0; i-- {
+		if p[i] < 'z' {
+			p[i]++
+			return true
 		}
-		b[i] = 'a'
+		p[i] = 'a'
 	}
 
-	return string(b)
+	return false
+}
+
+func nextPassword(s string) string {
+	p := []byte(s)
+	for increment(p) {
+		if i := bytes.IndexAny(p, "iol"); i != -1 {
+			p[i]++
+
+			for j := i + 1; j < len(p); j++ {
+				p[j] = 'a'
+			}
+		}
+
+		if hasIncreasingStraight(p) && hasPairs(p) {
+			return string(p)
+		}
+	}
+
+	return ""
 }
 
 func main() {
-	var input string = "hepxcrrq"
-	// var input string = "abcdefgh"
+	const input = "hepxcrrq"
 
-	p1 := input
-	for input != "zzzzzzzz" {
-		p1 = increment(p1)
-
-		if !hasConfusingChar(p1) && hasIncreasingStraight(p1) && hasPairs(p1) {
-			break
-		}
-	}
-
-	p2 := p1
-	for input != "zzzzzzzz" {
-		p2 = increment(p2)
-
-		if !hasConfusingChar(p2) && hasIncreasingStraight(p2) && hasPairs(p2) {
-			break
-		}
-	}
+	p1 := nextPassword(input)
+	p2 := nextPassword(p1)
 
 	fmt.Println(p1, p2)
 }
